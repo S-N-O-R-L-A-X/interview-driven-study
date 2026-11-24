@@ -1,6 +1,8 @@
 - [HOME]()
   
+- [Agent](agent/agent.md)
 - [JavaScript](language/js.md)
+- [TypeScript](language/ts.md)
 - [CSS](css/css.md)
 - [HTML](html/html.md)
 - frameworks
