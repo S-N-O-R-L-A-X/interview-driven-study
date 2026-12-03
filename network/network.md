@@ -124,8 +124,8 @@
 ## TCP 如何保持长连接 / TCP的keep-alive机制
 当一个 TCP 连接建立之后，启用 TCP keep-alive 的一端便会启动一个计时器，当这个计时器数值到达 0 之后，服务器端会发出一个ACK探测包，理论上不包含任何数据，或仅包含一个无意义字节。
 
-I.如果客户主机依然正常运行，并从服务器可达。客户的TCP响应正常，而服务器也知道对方是正常的，服务器将keep-alive定时器复位。
-II. 如果客户的TCP没有响应，那么将继续发送九个探测包，如果依然无响应则关闭连接。
+* 如果客户主机依然正常运行，并从服务器可达。客户的TCP响应正常，而服务器也知道对方是正常的，服务器将keep-alive定时器复位。
+* 如果客户的TCP没有响应，那么将继续发送九个探测包，如果依然无响应则关闭连接。
 
 ## cookie vs session vs local storage vs session storage
 
@@ -311,7 +311,7 @@ JSONP(JSON with Padding)主要利用script标签没有跨域限制的特性，�
 ##### 优点
 - 兼容性好
 - 在请求完毕后可以通过调用 callback 的方式回传结果
-  
+
 ##### 缺点
 - 仅支持get方法
 - 只支持跨域 HTTP 请求这种情况，不能解决不同域的两个页面之间如何进行 JavaScript 调用的问题
@@ -345,7 +345,7 @@ res.end('test({"name": "Monkey"})');
 #### websocket
 
 普通AJAX请求时，浏览器会触发 CORS 预检，先发送一个 OPTIONS 预检请求，询问服务器是否允许跨域。只有服务器返回了正确的 CORS 头，浏览器才会发送真正的请求。
-而 WebSocket 设计时没有引入同源策略限制。它通过 HTTP Upgrade 机制完成握手请求，不触发 CORS 预检，浏览器会直接向任意域名的 WebSocket 服务器发起连接请求。这个握手请求中会携带 Origin 头，标明请求来自哪个源（比如 http://www.a.com）。服务器可以检查这个 Origin 值，决定是否接受连接。
+而 WebSocket 设计时没有引入同源策略限制。它通过 HTTP Upgrade 机制完成握手请求，不触发 CORS 预检，浏览器会直接向任意域名的 WebSocket 服务器发起连接请求。这个握手请求中会携带 Origin 头，标明请求来自哪个源，比如 [http://www.a.com](http://www.a.com)。服务器可以检查这个 Origin 值，决定是否接受连接。
 所以，WebSocket 的跨域安全完全交给服务器控制。
 
 ## `GET`和`POST`的区别
@@ -453,11 +453,6 @@ HTTP/1.1 协议提供了一种使用 Upgrade 标头字段的特殊机制，这�
 		<td>不支持</td>
 		<td>在有状态模式下，服务器通过引入`Mcp-Session-Id`会话ID维护上下文，适合需要多轮对话的复杂AI应用</td>
 	</tr>
-	<tr>
-		<td>兼容性</td>
-		<td>与现有基础设施兼容</td>
-		<td>一般，某些配置不当的旧代理服务器可能无法正确处理 WebSocket 的 Upgrade 头</td>
-	</tr>
 </table>
 
 ### 为什么不用websocket？
@@ -500,11 +495,6 @@ HTTP/1.1 协议提供了一种使用 Upgrade 标头字段的特殊机制，这�
 		<td>连接迁移</td>
 		<td>不支持 (IP/端口改变需重建连接)</td>
 		<td>支持 (基于连接ID)</td>
-	</tr>
-	<tr>
-		<td>兼容性</td>
-		<td>与现有基础设施兼容</td>
-		<td>一般，某些配置不当的旧代理服务器可能无法正确处理 WebSocket 的 Upgrade 头</td>
 	</tr>
 	<tr>
 		<td>使用情况</td>
