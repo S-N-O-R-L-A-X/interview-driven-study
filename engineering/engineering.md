@@ -11,6 +11,9 @@
       - [四个核心概念](#四个核心概念)
     - [webpack 常用插件](#webpack-常用插件)
   - [vite vs webpack](#vite-vs-webpack)
+  - [vite 热更新原理](#vite-热更新原理)
+    - [模块依赖图 ModuleGraph](#模块依赖图-modulegraph)
+    - [工作流程](#工作流程)
   - [iframe跨域通信](#iframe跨域通信)
   - [前端分片上传](#前端分片上传)
     - [功能](#功能)
@@ -127,6 +130,25 @@ reference: https://zhuanlan.zhihu.com/p/611527476
 		<td>预先打包数据，浏览器导航速度快</td>
 	</tr>
 </table>
+
+## vite 热更新原理
+Vite 在开发模式下不打包源代码，而是直接利用浏览器原生支持的 ES Modules，在文件变更时，仅替换受影响的模块链。
+
+### 模块依赖图 ModuleGraph
+
+Vite Dev Server 会维护一张模块依赖图（ModuleGraph）。其中，每个文件都是一个模块。
+
+- 记录每个模块被哪些模块引用（importers）
+- 记录每个模块引用了哪些模块（importedModules）
+  
+每个模块节点包含：文件路径、转换后的代码、时间戳、HMR 边界等信息
+
+### 工作流程
+
+1. Vite 开发模式会自动向页面注入客户端运行时代码（/@vite/client），负责建立 WebSocket 连接，监听Vite Dev Server服务端消息，并使用 `chokidar` 监听文件系统变化。
+2. 文件变化时在依赖图中向上查找，直到找到能接受（accept）热更新的模块，即 HMR 边界，以此最小化替换内容。
+3. Vite Dev Server 通过 WebSocket 推送更新，发送 update消息到浏览器
+4. 浏览器端运行的 Vite 客户端脚本收到消息后，根据 import.meta.hot API 的定义动态地重新请求并执行更新后的模块
 
 ## iframe跨域通信
 1. 父页面通过子页面url的query参数传参
