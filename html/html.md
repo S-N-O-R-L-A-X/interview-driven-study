@@ -23,6 +23,7 @@
     - [用法](#用法)
     - [应用场景](#应用场景)
     - [`requestAnimationFrame` vs `setTimeout / setInterval`](#requestanimationframe-vs-settimeout--setinterval)
+  - [webworker](#webworker)
 
 ## HTML5 的新特性
 
@@ -226,3 +227,12 @@ const requestId = requestAnimationFrame(callback);
   </tbody>
 </table>
 
+## webworker
+作用是为 JavaScript 创造多线程环境，让复杂耗时的任务在后台独立运行，从而彻底解放主线程（UI 渲染线程）。
+
+适合放入 Worker 中的典型重计算场景包括：
+
+- 数据处理：解析/序列化超大 JSON/XML，或对大型数组进行复杂排序、去重、聚合统计。
+- 图像/视频处理：在 Canvas 中处理像素数据（如滤镜、灰度化）、计算图像 Hash 值或进行 WebAssembly 计算。
+- 加密与编码：文件的 MD5/SHA 哈希计算、PDF 生成、音频波形提取。
+- 几何运算：游戏中的物理碰撞检测、地图路线规划算法。
