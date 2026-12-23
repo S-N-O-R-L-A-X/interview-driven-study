@@ -92,6 +92,7 @@
     - [组成](#组成)
     - [运行方式](#运行方式)
     - [解释执行 vs 编译执行](#解释执行-vs-编译执行)
+  - [实现 `bind`](#实现-bind)
 
 ## js 基本数据类型
 
@@ -1456,3 +1457,40 @@ V8 执行 JavaScript 代码所经历的主要流程包括：
 在 V8 出现之前，所有的 JavaScript 虚拟机都采用解释执行。而 V8 率先引入即时编译（JIT）的设计，采用权衡策略，在启动过程中采用解释执行，当某段代码的执行频率超过额定值时优化编译器将其编译成执行效率更加高效的机器代码。
 
 reference: https://www.zhihu.com/tardis/zm/art/441313455?source_id=1005
+
+## 实现 `bind`
+
+```js
+Function.prototype.myBind = function(context, ...boundArgs) {
+  // 1. 调用者必须是函数
+  if (typeof this !== 'function') {
+    throw new TypeError('Function.prototype.bind - what is trying to be bound is not callable');
+  }
+
+  const originalFn = this;  // 保存原函数
+
+  // 2. 返回绑定函数
+  function bound(...callArgs) {
+    // 判断是否通过 new 调用（即 this 是否为 bound 的实例）
+    const isConstructorCall = this instanceof bound;
+    // 如果是构造函数调用，使用当前 this（新实例）作为上下文，否则使用传入的 context
+    const ctx = isConstructorCall ? this : context;
+    // 合并参数：绑定时传入的 + 调用时传入的
+    const allArgs = [...boundArgs, ...callArgs];
+    // 执行原函数
+    return originalFn.apply(ctx, allArgs);
+  }
+
+  // 3. 维护原型链：当原函数有 prototype 时（普通函数），使 bound 的实例继承原函数的原型
+  if (originalFn.prototype) {
+    bound.prototype = Object.create(originalFn.prototype);
+    // 或者使用空函数中转（兼容无 Object.create 的环境）
+    // function Empty() {}
+    // Empty.prototype = originalFn.prototype;
+    // bound.prototype = new Empty();
+  }
+  // 如果原函数没有 prototype（如箭头函数），bound 也没有 prototype 属性（与原生行为一致）
+
+  return bound;
+};
+```
